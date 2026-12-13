@@ -135,8 +135,10 @@ async function api(method, path, body, attempt = 0) {
     await sleep(Math.min(5, Number(r.headers.get('Retry-After')) || 1) * 1000);
     return api(method, path, body, attempt + 1);
   }
+  // Player commands can answer 200 with a non-JSON body, so a parse failure is not an error.
   const text = await r.text();
-  const j = text ? JSON.parse(text) : null;
+  let j = null;
+  try { j = text ? JSON.parse(text) : null; } catch { /* keep null */ }
   if (!r.ok) {
     const e = new Error(j?.error?.message || 'HTTP ' + r.status);
     e.status = r.status;
