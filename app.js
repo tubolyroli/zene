@@ -113,7 +113,18 @@ async function accessToken(force = false) {
   return JSON.parse(localStorage.getItem('tok')).access;
 }
 
+// Safari wipes a page's script storage after 7 days without a visit, but Spotify keeps
+// its own login, so a round trip to Spotify usually comes straight back with no prompt.
+// The time stamp stops a redirect loop when that round trip keeps failing.
+function needLogin() {
+  const last = Number(sessionStorage.getItem('autologin')) || 0;
+  if (DEMO || localStorage.getItem('noauto') || Date.now() - last < 120000) return show('connect');
+  sessionStorage.setItem('autologin', String(Date.now()));
+  login();
+}
+
 function logout() {
+  localStorage.setItem('noauto', '1');  // after an explicit logout, wait for the button
   localStorage.removeItem('tok');
   localStorage.removeItem('device');
   device = null;
@@ -199,7 +210,7 @@ function chooseDevice(devices) {
 }
 
 function handle(e) {
-  if (e instanceof NeedLogin) return show('connect');
+  if (e instanceof NeedLogin) return needLogin();
   if (e.status === 404) return show('nodevice');
   if (e.status === 403) {
     return fail('A Spotify nem engedte a lejátszást. Premium fiók kell, és a fióknak szerepelnie kell az alkalmazás felhasználói között.');
@@ -414,7 +425,10 @@ function wire() {
 
   $('#resume').addEventListener('click', resume);
   $('#restart').addEventListener('click', () => start(track));
-  $('#login').addEventListener('click', login);
+  $('#login').addEventListener('click', () => {
+    localStorage.removeItem('noauto');
+    login();
+  });
   $('#retry').addEventListener('click', () => (track ? start(track) : show('home')));
   $('#err-retry').addEventListener('click', () => (track ? start(track) : show('home')));
   $('#scan-cancel').addEventListener('click', () => show(scanReturn));
@@ -462,7 +476,7 @@ async function boot() {
   if (!id && q.has('code')) id = localStorage.getItem('pending');
   localStorage.removeItem('pending');
   track = id;
-  if (!DEMO && !localStorage.getItem('tok')) return show('connect');
+  if (!DEMO && !localStorage.getItem('tok')) return needLogin();
   id ? start(id) : show('home');
 }
 
