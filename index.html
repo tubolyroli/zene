@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1026">
+<meta name="robots" content="noindex">
+<title>Lejátszó</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body data-screen="boot">
+<div class="bg anim" aria-hidden="true"></div>
+<div class="veil" aria-hidden="true"></div>
+
+<div class="stars" aria-hidden="true">
+  <svg class="star anim" style="left:13%;top:18%;width:18px;animation-delay:-.3s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#7ee8fa"/></svg>
+  <svg class="star anim" style="left:82%;top:15%;width:12px;animation-delay:-1.1s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#ff8a3d"/></svg>
+  <svg class="star anim" style="left:77%;top:36%;width:22px;animation-delay:-1.8s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#ff4fa3"/></svg>
+  <svg class="star anim" style="left:18%;top:43%;width:14px;animation-delay:-.8s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#c6ff4a"/></svg>
+  <svg class="star anim" style="left:50%;top:11%;width:10px;animation-delay:-1.5s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#fff"/></svg>
+  <svg class="star anim" style="left:9%;top:66%;width:16px;animation-delay:-2s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#4ae3ff"/></svg>
+  <svg class="star anim" style="left:87%;top:71%;width:12px;animation-delay:-.6s" viewBox="0 0 24 24"><path d="M12 0L14 10L24 12L14 14L12 24L10 14L0 12L10 10Z" fill="#ff8a3d"/></svg>
+</div>
+
+<main>
+  <!-- Playing and paused share one layout so the equaliser does not jump when the music stops. -->
+  <section class="screen music" data-for="playing paused">
+    <p class="pill" id="status">Szól a zene…</p>
+    <div class="eq" aria-hidden="true">
+      <i class="anim" style="--c:#ff4fa3;animation-delay:-.1s"></i><i class="anim" style="--c:#ff8a3d;animation-delay:-.5s"></i><i class="anim" style="--c:#c6ff4a;animation-delay:-.3s"></i><i class="anim" style="--c:#4ae3ff;animation-delay:-.8s"></i><i class="anim" style="--c:#fff;animation-delay:-.2s"></i><i class="anim" style="--c:#4ae3ff;animation-delay:-.65s"></i><i class="anim" style="--c:#c6ff4a;animation-delay:-.4s"></i><i class="anim" style="--c:#ff8a3d;animation-delay:-.9s"></i><i class="anim" style="--c:#ff4fa3;animation-delay:-.15s"></i>
+    </div>
+    <div class="bottom only-playing">
+      <div class="hold-wrap">
+        <div class="halo anim"></div>
+        <svg class="ring" viewBox="0 0 210 210" aria-hidden="true">
+          <defs><linearGradient id="ng" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset=".35" stop-color="#ff8a3d"/><stop offset=".65" stop-color="#c6ff4a"/><stop offset="1" stop-color="#4ae3ff"/></linearGradient></defs>
+          <circle cx="105" cy="105" r="96" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/>
+          <circle id="ring" cx="105" cy="105" r="96" fill="none" stroke="url(#ng)" stroke-width="9" stroke-linecap="round"/>
+        </svg>
+        <button id="stop" class="hold" type="button" aria-label="Tartsd lenyomva egy másodpercig a zene megállításához">
+          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>
+          <span>ÁLLJ!</span>
+        </button>
+      </div>
+      <p class="pill hint">Tartsd lenyomva 1 mp-ig a megállításhoz</p>
+    </div>
+    <div class="bottom only-paused">
+      <button class="btn primary big" id="resume" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>Folytatás</button>
+      <button class="btn ghost" data-act="scan" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Következő kártya</button>
+      <button class="link" id="restart" type="button">Elölről</button>
+    </div>
+  </section>
+
+  <section class="screen center" data-for="boot">
+    <p class="pill">Betöltés…</p>
+  </section>
+
+  <section class="screen center" data-for="connect">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#7ee8fa" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+    <h1>Csatlakozz a <span class="nowrap">Spotify-hoz</span></h1>
+    <p>Ezen a telefonon csak egyszer kell belépni. A zene a Spotify appban szól, itt csak a képernyővédő látszik.</p>
+    <button class="btn primary" id="login" type="button">Belépés Spotify-fiókkal</button>
+    <p class="small">Premium előfizetés szükséges.</p>
+  </section>
+
+  <section class="screen center" data-for="home">
+    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#7ee8fa" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>
+    <h1>Olvasd be az első kártyát</h1>
+    <p>A zene azonnal indul, a címet és az előadót nem mutatjuk.</p>
+    <button class="btn primary" data-act="scan" type="button">Kártya beolvasása</button>
+    <div class="settings">
+      <p class="small">Lejátszás itt: <b id="devname">még nincs kiválasztva</b></p>
+      <div class="row">
+        <button class="link" id="change-device" type="button">Eszköz váltása</button>
+        <button class="link" data-act="logout" type="button">Kijelentkezés</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen center" data-for="devices">
+    <h1>Melyik eszközön szóljon?</h1>
+    <p>Válaszd ezt a telefont. A választást ez a telefon megjegyzi.</p>
+    <div class="list" id="devlist"></div>
+    <button class="link" id="devices-refresh" type="button">Nincs a listán? Frissítés</button>
+  </section>
+
+  <section class="screen center" data-for="nodevice">
+    <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#ff8a3d" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M12 7v5M12 15.5v.5"/></svg>
+    <h1>Nem találom a Spotify-t</h1>
+    <p>Nyisd meg a Spotify appot, indíts el bármit egy pillanatra, aztán gyere vissza ide.</p>
+    <a class="btn primary" href="spotify:">Spotify megnyitása</a>
+    <button class="btn ghost" id="retry" type="button">Újrapróbálom</button>
+    <button class="link" id="other-device" type="button">Másik eszköz választása</button>
+  </section>
+
+  <section class="screen center" data-for="error">
+    <h1>Valami nem sikerült</h1>
+    <p id="errmsg"></p>
+    <button class="btn primary" id="err-retry" type="button">Újra</button>
+    <button class="link" data-act="logout" type="button">Kijelentkezés</button>
+  </section>
+
+  <section class="screen scan" data-for="scan">
+    <video id="video" playsinline muted></video>
+    <div class="scan-ui">
+      <p class="pill">Következő kártya</p>
+      <div class="frame" aria-hidden="true"><b></b><b></b><b></b><b></b><span class="scanline"></span></div>
+      <div class="bottom">
+        <p class="pill hint" id="scanmsg">Irányítsd a kamerát a kártya QR-kódjára</p>
+        <button class="btn ghost" id="scan-cancel" type="button">Mégse</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
